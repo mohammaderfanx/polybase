@@ -4,10 +4,12 @@ import { LogOut, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FeedManager, FeedStatus } from "@/components/FeedManager";
 import { Button } from "@/components/ui/button";
+import { CommandPalette } from "@/components/CommandPalette";
 
 const nav = [
   { to: "/", label: "Command" },
   { to: "/arbitrage", label: "Arbitrage" },
+  { to: "/router", label: "Router" },
   { to: "/risk", label: "Risk" },
   { to: "/analytics/institutional", label: "Analytics" },
   { to: "/venues", label: "Venues" },
@@ -44,6 +46,7 @@ export function AppHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-4">
+          <CommandPalette />
           <div className="hidden items-center gap-3 font-mono text-[11px] md:flex">
             <FeedStatus />
           </div>

@@ -17,6 +17,7 @@ import { Route as AuthenticatedArbitrageRouteImport } from './routes/_authentica
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
+import { Route as AuthenticatedRouterRouteImport } from './routes/_authenticated/router'
 import { Route as AuthenticatedTaxRouteImport } from './routes/_authenticated/tax'
 import { Route as AuthenticatedVaultsRouteImport } from './routes/_authenticated/vaults'
 import { Route as AuthenticatedVenuesRouteImport } from './routes/_authenticated/venues'
@@ -63,6 +64,11 @@ const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
 const AuthenticatedRiskRoute = AuthenticatedRiskRouteImport.update({
   id: '/risk',
   path: '/risk',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRouterRoute = AuthenticatedRouterRouteImport.update({
+  id: '/router',
+  path: '/router',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTaxRoute = AuthenticatedTaxRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/risk': typeof AuthenticatedRiskRoute
+  '/router': typeof AuthenticatedRouterRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/vaults': typeof AuthenticatedVaultsRoute
   '/venues': typeof AuthenticatedVenuesRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/risk': typeof AuthenticatedRiskRoute
+  '/router': typeof AuthenticatedRouterRoute
   '/tax': typeof AuthenticatedTaxRoute
   '/vaults': typeof AuthenticatedVaultsRoute
   '/venues': typeof AuthenticatedVenuesRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
+  '/_authenticated/router': typeof AuthenticatedRouterRoute
   '/_authenticated/tax': typeof AuthenticatedTaxRoute
   '/_authenticated/vaults': typeof AuthenticatedVaultsRoute
   '/_authenticated/venues': typeof AuthenticatedVenuesRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reports'
     | '/risk'
+    | '/router'
     | '/tax'
     | '/vaults'
     | '/venues'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reports'
     | '/risk'
+    | '/router'
     | '/tax'
     | '/vaults'
     | '/venues'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/reports'
     | '/_authenticated/risk'
+    | '/_authenticated/router'
     | '/_authenticated/tax'
     | '/_authenticated/vaults'
     | '/_authenticated/venues'
@@ -284,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRiskRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/router': {
+      id: '/_authenticated/router'
+      path: '/router'
+      fullPath: '/router'
+      preLoaderRoute: typeof AuthenticatedRouterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tax': {
       id: '/_authenticated/tax'
       path: '/tax'
@@ -348,6 +367,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
+  AuthenticatedRouterRoute: typeof AuthenticatedRouterRoute
   AuthenticatedTaxRoute: typeof AuthenticatedTaxRoute
   AuthenticatedVaultsRoute: typeof AuthenticatedVaultsRoute
   AuthenticatedVenuesRoute: typeof AuthenticatedVenuesRoute
@@ -362,6 +382,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
+  AuthenticatedRouterRoute: AuthenticatedRouterRoute,
   AuthenticatedTaxRoute: AuthenticatedTaxRoute,
   AuthenticatedVaultsRoute: AuthenticatedVaultsRoute,
   AuthenticatedVenuesRoute: AuthenticatedVenuesRoute,
