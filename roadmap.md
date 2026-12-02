@@ -5,7 +5,7 @@
 - [ ] Stage 4: Nightly reconciliation vs Polygon + Kalshi ledger, discrepancy log; in-app rate limiter
 
 ## Phase 6
-- [ ] Stage 1: Read-only fee-aware smart routing, saved simulated blueprints, command palette and detachable routing desk.
+- [x] Stage 1: Read-only fee-aware smart routing, saved simulated blueprints, command palette and detachable routing desk.
 - [ ] Stage 2: Market microstructure tape, durable tick capture and deterministic replay.
 - [ ] Stage 3: Worker-based Monte Carlo simulations; benchmark before claiming latency targets.
 - [ ] Stage 4: Genuine zero-knowledge performance proofs (requires a proof circuit and proving infrastructure).

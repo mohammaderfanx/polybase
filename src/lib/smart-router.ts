@@ -34,7 +34,7 @@ export function routeOrder(input: {
     for (const l of [...levels].sort((a, b) => (a.price + a.unitFee) - (b.price + b.unitFee))) {
       if (!remaining) break;
       const shares = Math.min(remaining, l.size);
-      const fees = l.venue === "Kalshi" ? Math.ceil((l.unitFee * shares - 1e-10) * 100) / 100 : l.unitFee * shares;
+      const fees = l.venue === "Kalshi" ? Math.max(0, Math.ceil((l.unitFee * shares - 1e-10) * 100) / 100) : l.unitFee * shares;
       fills.push({ venue: l.venue, price: l.price, shares, fees });
       remaining -= shares;
     }
