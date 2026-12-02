@@ -26,6 +26,7 @@ export type Database = {
           net_spread_pct: number
           poly_price_yes: number
         }
+        ComputedFields: never
         Insert: {
           detected_at?: string
           direction?: string
@@ -64,16 +65,17 @@ export type Database = {
           actor_id: string
           id: string
           ip_address: string
-          metadata: Json
+          metadata: NonNullable<Json>
           organization_id: string
           timestamp: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           actor_id: string
           id?: string
           ip_address?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           organization_id: string
           timestamp?: string
         }
@@ -82,7 +84,7 @@ export type Database = {
           actor_id?: string
           id?: string
           ip_address?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           organization_id?: string
           timestamp?: string
         }
@@ -109,6 +111,7 @@ export type Database = {
           organization_id: string | null
           target_allocation_usd: number
         }
+        ComputedFields: never
         Insert: {
           auto_hedge_enabled?: boolean
           created_at?: string
@@ -155,21 +158,22 @@ export type Database = {
           created_at: string
           event_type: Database["public"]["Enums"]["execution_event_type"]
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: Database["public"]["Enums"]["execution_event_type"]
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           user_id: string
         }
         Update: {
           created_at?: string
           event_type?: Database["public"]["Enums"]["execution_event_type"]
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -188,6 +192,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dry_run?: boolean
@@ -226,6 +231,7 @@ export type Database = {
           unrealized_pnl_usd: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           net_fees_usd?: number
@@ -253,16 +259,17 @@ export type Database = {
           event_name: string
           id: string
           kalshi_ticker: string | null
-          normalized_outcomes_map: Json
+          normalized_outcomes_map: NonNullable<Json>
           polymarket_condition_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["market_category"]
           created_at?: string
           event_name: string
           id: string
           kalshi_ticker?: string | null
-          normalized_outcomes_map?: Json
+          normalized_outcomes_map?: NonNullable<Json>
           polymarket_condition_id?: string | null
         }
         Update: {
@@ -271,7 +278,7 @@ export type Database = {
           event_name?: string
           id?: string
           kalshi_ticker?: string | null
-          normalized_outcomes_map?: Json
+          normalized_outcomes_map?: NonNullable<Json>
           polymarket_condition_id?: string | null
         }
         Relationships: []
@@ -287,6 +294,7 @@ export type Database = {
           venue: Database["public"]["Enums"]["venue"]
           venue_account_id: string
         }
+        ComputedFields: never
         Insert: {
           added_by: string
           assigned_to?: string | null
@@ -332,8 +340,9 @@ export type Database = {
           invited_by: string
           organization_id: string
           role: Database["public"]["Enums"]["org_role"]
-          venue_permissions: Json
+          venue_permissions: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -341,7 +350,7 @@ export type Database = {
           invited_by: string
           organization_id: string
           role?: Database["public"]["Enums"]["org_role"]
-          venue_permissions?: Json
+          venue_permissions?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -350,7 +359,7 @@ export type Database = {
           invited_by?: string
           organization_id?: string
           role?: Database["public"]["Enums"]["org_role"]
-          venue_permissions?: Json
+          venue_permissions?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -370,8 +379,9 @@ export type Database = {
           organization_id: string
           role: Database["public"]["Enums"]["org_role"]
           user_id: string
-          venue_permissions: Json
+          venue_permissions: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -379,7 +389,7 @@ export type Database = {
           organization_id: string
           role?: Database["public"]["Enums"]["org_role"]
           user_id: string
-          venue_permissions?: Json
+          venue_permissions?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -388,7 +398,7 @@ export type Database = {
           organization_id?: string
           role?: Database["public"]["Enums"]["org_role"]
           user_id?: string
-          venue_permissions?: Json
+          venue_permissions?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -408,6 +418,7 @@ export type Database = {
           revision: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           max_concentration_pct?: number
           max_drawdown_pct?: number
@@ -440,6 +451,7 @@ export type Database = {
           plan_tier: Database["public"]["Enums"]["plan_tier"]
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -474,6 +486,7 @@ export type Database = {
           user_id: string
           venue: Database["public"]["Enums"]["venue"]
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           avg_buy_price?: number
@@ -529,20 +542,21 @@ export type Database = {
         Row: {
           created_at: string
           id: number
-          private_jwk: Json
-          public_jwk: Json
+          private_jwk: NonNullable<Json>
+          public_jwk: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
-          private_jwk: Json
-          public_jwk: Json
+          private_jwk: NonNullable<Json>
+          public_jwk: NonNullable<Json>
         }
         Update: {
           created_at?: string
           id?: number
-          private_jwk?: Json
-          public_jwk?: Json
+          private_jwk?: NonNullable<Json>
+          public_jwk?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -552,7 +566,7 @@ export type Database = {
           display_name: string
           handle: string
           hide_absolute_values: boolean
-          holdings: Json
+          holdings: NonNullable<Json>
           id: string
           is_public: boolean
           net_pnl_usd: number | null
@@ -567,12 +581,13 @@ export type Database = {
           verified_at: string | null
           win_rate_pct: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
           handle: string
           hide_absolute_values?: boolean
-          holdings?: Json
+          holdings?: NonNullable<Json>
           id?: string
           is_public?: boolean
           net_pnl_usd?: number | null
@@ -592,7 +607,7 @@ export type Database = {
           display_name?: string
           handle?: string
           hide_absolute_values?: boolean
-          holdings?: Json
+          holdings?: NonNullable<Json>
           id?: string
           is_public?: boolean
           net_pnl_usd?: number | null
@@ -623,6 +638,7 @@ export type Database = {
           reason: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           base_revision: number
@@ -665,16 +681,17 @@ export type Database = {
           day: string
           equity: number
           id: string
-          marks: Json
+          marks: NonNullable<Json>
           organization_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           day?: string
           equity: number
           id?: string
-          marks?: Json
+          marks?: NonNullable<Json>
           organization_id?: string | null
           user_id: string
         }
@@ -683,7 +700,7 @@ export type Database = {
           day?: string
           equity?: number
           id?: string
-          marks?: Json
+          marks?: NonNullable<Json>
           organization_id?: string | null
           user_id?: string
         }
@@ -697,6 +714,60 @@ export type Database = {
           },
         ]
       }
+      smart_order_routes: {
+        Row: {
+          blueprint: NonNullable<Json>
+          created_at: string
+          estimated_fee_savings_usd: number | null
+          expected_vwap: number
+          id: string
+          kalshi_allocation_pct: number
+          matched_event_id: string | null
+          poly_allocation_pct: number
+          status: string
+          target_side: string
+          total_target_shares: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          blueprint: NonNullable<Json>
+          created_at?: string
+          estimated_fee_savings_usd?: number | null
+          expected_vwap: number
+          id?: string
+          kalshi_allocation_pct: number
+          matched_event_id?: string | null
+          poly_allocation_pct: number
+          status?: string
+          target_side: string
+          total_target_shares: number
+          user_id?: string
+        }
+        Update: {
+          blueprint?: NonNullable<Json>
+          created_at?: string
+          estimated_fee_savings_usd?: number | null
+          expected_vwap?: number
+          id?: string
+          kalshi_allocation_pct?: number
+          matched_event_id?: string | null
+          poly_allocation_pct?: number
+          status?: string
+          target_side?: string
+          total_target_shares?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "smart_order_routes_matched_event_id_fkey"
+            columns: ["matched_event_id"]
+            isOneToOne: false
+            referencedRelation: "matched_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_fee_profiles: {
         Row: {
           custom_gas_offset_usd: number
@@ -706,6 +777,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           custom_gas_offset_usd?: number
           id?: string
@@ -735,6 +807,7 @@ export type Database = {
           user_id: string
           webhook_url: string | null
         }
+        ComputedFields: never
         Insert: {
           auto_alert_email?: boolean
           automation_killed?: boolean
@@ -771,6 +844,7 @@ export type Database = {
           venue: Database["public"]["Enums"]["venue"]
           venue_account_id: string | null
         }
+        ComputedFields: never
         Insert: {
           available_margin_usd?: number
           created_at?: string
@@ -825,6 +899,7 @@ export type Database = {
           user_id: string
           venue: Database["public"]["Enums"]["venue"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -857,7 +932,7 @@ export type Database = {
           is_test: boolean
           latency_ms: number | null
           next_retry_at: string | null
-          payload: Json
+          payload: NonNullable<Json>
           response_body: string | null
           response_status: number | null
           status: string
@@ -865,6 +940,7 @@ export type Database = {
           user_id: string
           webhook_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -874,7 +950,7 @@ export type Database = {
           is_test?: boolean
           latency_ms?: number | null
           next_retry_at?: string | null
-          payload: Json
+          payload: NonNullable<Json>
           response_body?: string | null
           response_status?: number | null
           status?: string
@@ -891,7 +967,7 @@ export type Database = {
           is_test?: boolean
           latency_ms?: number | null
           next_retry_at?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           response_body?: string | null
           response_status?: number | null
           status?: string
@@ -914,6 +990,7 @@ export type Database = {
           secret: string
           webhook_id: string
         }
+        ComputedFields: never
         Insert: {
           secret: string
           webhook_id: string
@@ -950,7 +1027,7 @@ export type Database = {
         Returns: string
       }
       get_leaderboard: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           display_name: string
           handle: string

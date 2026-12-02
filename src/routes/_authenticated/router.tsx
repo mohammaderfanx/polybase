@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Download, ExternalLink, Plus, X, ArrowRightLeft } from "lucide-react";
+import { Save, Copy, Download, ExternalLink, Plus, X, ArrowRightLeft } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { eventsQ, profileQ } from "@/lib/queries";
 import { useBook } from "@/lib/market-store";
 import { sortBook, type Book, type Level } from "@/lib/orderbook";
@@ -35,7 +37,7 @@ const depthBook = (rows: DepthInput[], side: "YES" | "NO"): Book => {
 
 function RouterPage() {
   const { data: events } = useSuspenseQuery(eventsQ);
-  const { data: savedProfile } = useSuspenseQuery(profileQ);
+  const savedProfile = useSuspenseQuery(profileQ).data as FeeProfile | null;
   const [eventId, setEventId] = useState("");
   const [source, setSource] = useState<"live" | "manual">("live");
   const [side, setSide] = useState<"YES" | "NO">("YES");
@@ -59,7 +61,7 @@ function RouterPage() {
   const fresh = (b: Book | undefined) => b && now - b.ts <= 15_000 ? b : null;
   const poly = source === "manual" ? depthBook(polyRows, side) : fresh(polyLive);
   const kalshi = source === "manual" ? depthBook(kalshiRows, side) : fresh(kalshiLive);
-  const profile = { ...savedProfile, polymarket_tier: polyTier, kalshi_fee_tier: kalshiTier, custom_gas_offset_usd: Number(gas) } as FeeProfile;
+  const profile = { ...(savedProfile ?? {}), polymarket_tier: polyTier, kalshi_fee_tier: kalshiTier, custom_gas_offset_usd: Number(gas) } as FeeProfile;
   const result = useMemo(() => routeOrder({ poly, kalshi, side, shares: Number(shares), maxPrice: Number(limit) / 100, profile }), [poly, kalshi, side, shares, limit, polyTier, kalshiTier, gas, savedProfile]);
   const valid = Number.isFinite(Number(shares)) && Number(shares) >= 1 && Number(shares) <= 1_000_000_000 && Number.isInteger(Number(shares)) && Number(limit) > 0 && Number(limit) < 100 && Number(gas) >= 0 && Number.isFinite(Number(gas));
   const blueprint = routingBlueprint(result, { id: source === "live" ? event?.id ?? "" : "manual", name: source === "live" ? event?.event_name ?? "" : name.trim(), polyToken: null, kalshiTicker: source === "live" ? event?.kalshi_ticker ?? null : null }, side, source);
@@ -72,6 +74,16 @@ function RouterPage() {
     try { await navigator.clipboard.writeText(JSON.stringify(blueprint, null, 2)); toast.success("Simulated blueprint copied"); }
     catch { toast.error("Clipboard unavailable. Download the blueprint instead."); }
   };
+  const qc = useQueryClient();
+  const [saving, setSaving] = useState(false);
+  const saved = useQuery({ queryKey: ["routes"], queryFn: async () => { const { data, error } = await supabase.from("smart_order_routes").select("id, created_at, target_side, total_target_shares, poly_allocation_pct, expected_vwap, estimated_fee_savings_usd, blueprint").order("created_at", { ascending: false }).limit(8); if (error) throw error; return data; } });
+  const save = async () => {
+    setSaving(true);
+    const { error } = await supabase.from("smart_order_routes").insert({ matched_event_id: source === "live" ? event?.id ?? null : null, target_side: side, total_target_shares: result.filled, poly_allocation_pct: result.polyShares / result.filled * 100, kalshi_allocation_pct: result.kalshiShares / result.filled * 100, expected_vwap: result.allInVwap, estimated_fee_savings_usd: result.savings, blueprint: blueprint as never });
+    setSaving(false);
+    if (error) { toast.error("Could not save this simulation."); return; }
+    toast.success("Simulation saved"); qc.invalidateQueries({ queryKey: ["routes"] });
+  };
   const popOut = () => {
     const popup = window.open("/router", "polybase-routing-desk", "popup,width=1100,height=850");
     if (!popup) toast.error("Allow pop-ups to open the routing desk.");
@@ -83,6 +95,7 @@ function RouterPage() {
       <div className="flex items-center gap-2">
         <Button variant="outline" size="icon" title="Open independent routing window" aria-label="Open routing window" onClick={popOut}><ExternalLink /></Button>
         <Button variant="outline" size="icon" title="Download simulated blueprint" aria-label="Download blueprint" disabled={!canExport} onClick={download}><Download /></Button>
+        <Button variant="outline" size="sm" disabled={!canExport || saving} onClick={save}><Save />Save</Button>
         <Button size="sm" disabled={!canExport} onClick={copy}><Copy />Copy blueprint</Button>
       </div>
     </div>
@@ -138,6 +151,9 @@ function RouterPage() {
           <div><div className="label-caps mb-1">Price-only VWAP</div><span className="num">{valid && result.filled ? cents(result.vwap) : "—"}</span></div>
           <div><div className="label-caps mb-1">Fees + gas</div><span className="num">{valid && result.filled ? dollars(result.fees + result.gas) : "—"}</span></div>
           <div><div className="label-caps mb-1">Best full single venue</div><span className="num">{result.singleTotal !== null && valid ? `${result.singleVenue} · ${dollars(result.singleTotal)}` : "Insufficient full-order depth"}</span></div>
+        </section>
+        <section className="border-t pt-4"><h2 className="mb-3 text-sm font-semibold">Saved simulations</h2>
+          {saved.data?.length ? <ul className="divide-y text-xs">{saved.data.map((r) => <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2"><span>{String((r.blueprint as { market_name?: string })?.market_name ?? "Market")} · {r.target_side} · {Number(r.total_target_shares).toLocaleString()} sh</span><span className="num text-muted-foreground">{Number(r.poly_allocation_pct).toFixed(0)}% Poly · {cents(Number(r.expected_vwap))} · {new Date(r.created_at).toLocaleString()}</span></li>)}</ul> : <p className="text-xs text-muted-foreground">{saved.isError ? "Saved simulations could not load." : "No saved simulations yet."}</p>}
         </section>
         <div className="space-y-2 border-t pt-4 text-[11px] text-muted-foreground">
           <p>Simulation only. Estimates walk displayed L2 depth, round Kalshi fees per level and include gas. Maker tiers do not guarantee maker fills or rebates. No orders are sent.</p>
