@@ -16,6 +16,7 @@ const nav = [
   { to: "/settings/webhooks", label: "Automation" },
   { to: "/vaults", label: "Vaults" },
   { to: "/reports", label: "Reports" },
+  { to: "/reconciliation", label: "Recon" },
   { to: "/tax", label: "Tax" },
   { to: "/profile", label: "Profile" },
   { to: "/settings/organization", label: "Team" },

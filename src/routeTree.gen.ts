@@ -15,6 +15,7 @@ import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedArbitrageRouteImport } from './routes/_authenticated/arbitrage'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedReconciliationRouteImport } from './routes/_authenticated/reconciliation'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedRiskRouteImport } from './routes/_authenticated/risk'
 import { Route as AuthenticatedRouterRouteImport } from './routes/_authenticated/router'
@@ -25,6 +26,7 @@ import { Route as UHandleRouteImport } from './routes/u.$handle'
 import { Route as AuthenticatedAnalyticsInstitutionalRouteImport } from './routes/_authenticated/analytics.institutional'
 import { Route as AuthenticatedSettingsOrganizationRouteImport } from './routes/_authenticated/settings.organization'
 import { Route as AuthenticatedSettingsWebhooksRouteImport } from './routes/_authenticated/settings.webhooks'
+import { Route as ApiPublicHooksReconcileRouteImport } from './routes/api/public/hooks/reconcile'
 import { Route as ApiPublicHooksRiskAlertsRouteImport } from './routes/api/public/hooks/risk-alerts'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -56,6 +58,12 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReconciliationRoute =
+  AuthenticatedReconciliationRouteImport.update({
+    id: '/reconciliation',
+    path: '/reconciliation',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -109,6 +117,11 @@ const AuthenticatedSettingsWebhooksRoute =
     path: '/settings/webhooks',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicHooksReconcileRoute = ApiPublicHooksReconcileRouteImport.update({
+  id: '/api/public/hooks/reconcile',
+  path: '/api/public/hooks/reconcile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksRiskAlertsRoute =
   ApiPublicHooksRiskAlertsRouteImport.update({
     id: '/api/public/hooks/risk-alerts',
@@ -122,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/leaderboard': typeof LeaderboardRoute
   '/arbitrage': typeof AuthenticatedArbitrageRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/reconciliation': typeof AuthenticatedReconciliationRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/router': typeof AuthenticatedRouterRoute
@@ -132,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/analytics/institutional': typeof AuthenticatedAnalyticsInstitutionalRoute
   '/settings/organization': typeof AuthenticatedSettingsOrganizationRoute
   '/settings/webhooks': typeof AuthenticatedSettingsWebhooksRoute
+  '/api/public/hooks/reconcile': typeof ApiPublicHooksReconcileRoute
   '/api/public/hooks/risk-alerts': typeof ApiPublicHooksRiskAlertsRoute
 }
 export interface FileRoutesByTo {
@@ -139,6 +154,7 @@ export interface FileRoutesByTo {
   '/leaderboard': typeof LeaderboardRoute
   '/arbitrage': typeof AuthenticatedArbitrageRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/reconciliation': typeof AuthenticatedReconciliationRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/risk': typeof AuthenticatedRiskRoute
   '/router': typeof AuthenticatedRouterRoute
@@ -150,6 +166,7 @@ export interface FileRoutesByTo {
   '/analytics/institutional': typeof AuthenticatedAnalyticsInstitutionalRoute
   '/settings/organization': typeof AuthenticatedSettingsOrganizationRoute
   '/settings/webhooks': typeof AuthenticatedSettingsWebhooksRoute
+  '/api/public/hooks/reconcile': typeof ApiPublicHooksReconcileRoute
   '/api/public/hooks/risk-alerts': typeof ApiPublicHooksRiskAlertsRoute
 }
 export interface FileRoutesById {
@@ -159,6 +176,7 @@ export interface FileRoutesById {
   '/leaderboard': typeof LeaderboardRoute
   '/_authenticated/arbitrage': typeof AuthenticatedArbitrageRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/reconciliation': typeof AuthenticatedReconciliationRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/risk': typeof AuthenticatedRiskRoute
   '/_authenticated/router': typeof AuthenticatedRouterRoute
@@ -170,6 +188,7 @@ export interface FileRoutesById {
   '/_authenticated/analytics/institutional': typeof AuthenticatedAnalyticsInstitutionalRoute
   '/_authenticated/settings/organization': typeof AuthenticatedSettingsOrganizationRoute
   '/_authenticated/settings/webhooks': typeof AuthenticatedSettingsWebhooksRoute
+  '/api/public/hooks/reconcile': typeof ApiPublicHooksReconcileRoute
   '/api/public/hooks/risk-alerts': typeof ApiPublicHooksRiskAlertsRoute
 }
 export interface FileRouteTypes {
@@ -180,6 +199,7 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/arbitrage'
     | '/profile'
+    | '/reconciliation'
     | '/reports'
     | '/risk'
     | '/router'
@@ -190,6 +210,7 @@ export interface FileRouteTypes {
     | '/analytics/institutional'
     | '/settings/organization'
     | '/settings/webhooks'
+    | '/api/public/hooks/reconcile'
     | '/api/public/hooks/risk-alerts'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -197,6 +218,7 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/arbitrage'
     | '/profile'
+    | '/reconciliation'
     | '/reports'
     | '/risk'
     | '/router'
@@ -208,6 +230,7 @@ export interface FileRouteTypes {
     | '/analytics/institutional'
     | '/settings/organization'
     | '/settings/webhooks'
+    | '/api/public/hooks/reconcile'
     | '/api/public/hooks/risk-alerts'
   id:
     | '__root__'
@@ -216,6 +239,7 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/_authenticated/arbitrage'
     | '/_authenticated/profile'
+    | '/_authenticated/reconciliation'
     | '/_authenticated/reports'
     | '/_authenticated/risk'
     | '/_authenticated/router'
@@ -227,6 +251,7 @@ export interface FileRouteTypes {
     | '/_authenticated/analytics/institutional'
     | '/_authenticated/settings/organization'
     | '/_authenticated/settings/webhooks'
+    | '/api/public/hooks/reconcile'
     | '/api/public/hooks/risk-alerts'
   fileRoutesById: FileRoutesById
 }
@@ -235,6 +260,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   LeaderboardRoute: typeof LeaderboardRoute
   UHandleRoute: typeof UHandleRoute
+  ApiPublicHooksReconcileRoute: typeof ApiPublicHooksReconcileRoute
   ApiPublicHooksRiskAlertsRoute: typeof ApiPublicHooksRiskAlertsRoute
 }
 
@@ -280,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reconciliation': {
+      id: '/_authenticated/reconciliation'
+      path: '/reconciliation'
+      fullPath: '/reconciliation'
+      preLoaderRoute: typeof AuthenticatedReconciliationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/reports': {
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsWebhooksRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/hooks/reconcile': {
+      id: '/api/public/hooks/reconcile'
+      path: '/api/public/hooks/reconcile'
+      fullPath: '/api/public/hooks/reconcile'
+      preLoaderRoute: typeof ApiPublicHooksReconcileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/risk-alerts': {
       id: '/api/public/hooks/risk-alerts'
       path: '/api/public/hooks/risk-alerts'
@@ -365,6 +405,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedArbitrageRoute: typeof AuthenticatedArbitrageRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedReconciliationRoute: typeof AuthenticatedReconciliationRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedRiskRoute: typeof AuthenticatedRiskRoute
   AuthenticatedRouterRoute: typeof AuthenticatedRouterRoute
@@ -380,6 +421,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArbitrageRoute: AuthenticatedArbitrageRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedReconciliationRoute: AuthenticatedReconciliationRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedRiskRoute: AuthenticatedRiskRoute,
   AuthenticatedRouterRoute: AuthenticatedRouterRoute,
@@ -402,6 +444,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   LeaderboardRoute: LeaderboardRoute,
   UHandleRoute: UHandleRoute,
+  ApiPublicHooksReconcileRoute: ApiPublicHooksReconcileRoute,
   ApiPublicHooksRiskAlertsRoute: ApiPublicHooksRiskAlertsRoute,
 }
 export const routeTree = rootRouteImport

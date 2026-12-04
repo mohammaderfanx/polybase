@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { constants, sign } from "node:crypto";
+import { throttle } from "./rate-limit";
 
 export interface RawPosition {
   market_key: string;
@@ -16,6 +17,7 @@ export interface RawPosition {
 const num = (v: unknown) => (v == null || v === "" ? 0 : Number(v));
 
 export async function fetchPolymarket(wallet: string): Promise<RawPosition[]> {
+  await throttle("polymarket", 120);
   const res = await fetch(
     `https://data-api.polymarket.com/positions?user=${encodeURIComponent(wallet)}&sizeThreshold=0.01&limit=500`,
   );
@@ -37,6 +39,7 @@ export async function fetchPolymarket(wallet: string): Promise<RawPosition[]> {
 const KALSHI = "https://api.elections.kalshi.com/trade-api/v2";
 
 async function kalshiGet(path: string, keyId: string, pem: string) {
+  await throttle("kalshi", 110);
   const ts = Date.now().toString();
   const signPath = `/trade-api/v2${path.split("?")[0]}`;
   const sig = sign("sha256", Buffer.from(ts + "GET" + signPath), {

@@ -8,6 +8,7 @@ export const terminalPages = [
   { to: "/settings/webhooks", label: "Automation" },
   { to: "/vaults", label: "Vaults" },
   { to: "/reports", label: "Reports" },
+  { to: "/reconciliation", label: "Reconciliation" },
   { to: "/tax", label: "Tax-Loss Scanner" },
   { to: "/profile", label: "Profile" },
   { to: "/settings/organization", label: "Team" },

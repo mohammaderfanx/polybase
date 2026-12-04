@@ -624,6 +624,100 @@ export type Database = {
         }
         Relationships: []
       }
+      reconciliation_discrepancies: {
+        Row: {
+          account_id: string
+          detected_at: string
+          id: string
+          kind: string
+          market_key: string
+          market_title: string
+          outcome: string
+          resolved_at: string | null
+          run_id: string
+          stored_shares: number
+          user_id: string
+          venue: Database["public"]["Enums"]["venue"]
+          venue_shares: number
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          detected_at?: string
+          id?: string
+          kind: string
+          market_key: string
+          market_title?: string
+          outcome: string
+          resolved_at?: string | null
+          run_id: string
+          stored_shares?: number
+          user_id: string
+          venue: Database["public"]["Enums"]["venue"]
+          venue_shares?: number
+        }
+        Update: {
+          account_id?: string
+          detected_at?: string
+          id?: string
+          kind?: string
+          market_key?: string
+          market_title?: string
+          outcome?: string
+          resolved_at?: string | null
+          run_id?: string
+          stored_shares?: number
+          user_id?: string
+          venue?: Database["public"]["Enums"]["venue"]
+          venue_shares?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reconciliation_discrepancies_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "reconciliation_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reconciliation_runs: {
+        Row: {
+          account_id: string
+          checked: number
+          error: string | null
+          id: string
+          mismatches: number
+          ran_at: string
+          trigger: string
+          user_id: string
+          venue: Database["public"]["Enums"]["venue"]
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          checked?: number
+          error?: string | null
+          id?: string
+          mismatches?: number
+          ran_at?: string
+          trigger?: string
+          user_id: string
+          venue: Database["public"]["Enums"]["venue"]
+        }
+        Update: {
+          account_id?: string
+          checked?: number
+          error?: string | null
+          id?: string
+          mismatches?: number
+          ran_at?: string
+          trigger?: string
+          user_id?: string
+          venue?: Database["public"]["Enums"]["venue"]
+        }
+        Relationships: []
+      }
       risk_limit_proposals: {
         Row: {
           approved_by: string | null
