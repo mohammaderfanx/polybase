@@ -1,0 +1,2 @@
+ALTER TABLE public.synthetic_basket_strategies ADD COLUMN configuration jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(configuration) = 'object');
+COMMENT ON COLUMN public.synthetic_basket_strategies.configuration IS 'Simulation settings: logic lens, capital budget, and gas allowance. No execution credentials or live order state.';

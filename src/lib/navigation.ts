@@ -1,6 +1,7 @@
 export const terminalPages = [
   { to: "/", label: "Command Center" },
   { to: "/router", label: "Smart Order Router" },
+  { to: "/studio", label: "Synthetic Basket Studio" },
   { to: "/arbitrage", label: "Arbitrage" },
   { to: "/risk", label: "Risk & Hedge Simulations" },
   { to: "/analytics/institutional", label: "Institutional Analytics" },

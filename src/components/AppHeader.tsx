@@ -10,6 +10,7 @@ const nav = [
   { to: "/", label: "Command" },
   { to: "/arbitrage", label: "Arbitrage" },
   { to: "/router", label: "Router" },
+  { to: "/studio", label: "Studio" },
   { to: "/risk", label: "Risk" },
   { to: "/analytics/institutional", label: "Analytics" },
   { to: "/venues", label: "Venues" },

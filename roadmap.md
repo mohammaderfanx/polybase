@@ -10,3 +10,10 @@
 - [ ] Stage 3: Worker-based Monte Carlo simulations; benchmark before claiming latency targets.
 - [ ] Stage 4: Genuine zero-knowledge performance proofs (requires a proof circuit and proving infrastructure).
 - [ ] Stage 5: Polygon pending-transaction ingestion and dedicated Kalshi streaming (requires supported external feed infrastructure), circuit breakers and telemetry.
+
+## Phase 7
+- [ ] Stage 1: Synthetic Basket Studio — visual multi-event legs, exact resolution enumeration, Gaussian-copula scenarios, fee-adjusted payoff surface, theoretical hedge offsets, saved private/public templates, and simulated leg-risk blueprints (/studio).
+- [ ] Stage 2: Paper-only autonomous agent fleet, inventory skew, VPIN proxies and circuit breakers; no live execution.
+- [ ] Stage 3: Oracle rulebook comparison with sourced text and reviewed divergence flags.
+- [ ] Stage 4: Read-only cross-margin estimates and treasury alerts; no automatic bridging.
+- [ ] Stage 5: Benchmarked WebGPU and binary transport; no latency claims without measurements or external relays.

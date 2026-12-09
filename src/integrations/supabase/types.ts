@@ -862,6 +862,46 @@ export type Database = {
           },
         ]
       }
+      synthetic_basket_strategies: {
+        Row: {
+          composite_yield_pct: number | null
+          configuration: NonNullable<Json>
+          constituents: NonNullable<Json>
+          created_at: string
+          creator_id: string
+          description: string
+          id: string
+          implied_correlation_score: number
+          is_public_template: boolean
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          composite_yield_pct?: number | null
+          configuration?: NonNullable<Json>
+          constituents: NonNullable<Json>
+          created_at?: string
+          creator_id: string
+          description?: string
+          id?: string
+          implied_correlation_score?: number
+          is_public_template?: boolean
+          name: string
+        }
+        Update: {
+          composite_yield_pct?: number | null
+          configuration?: NonNullable<Json>
+          constituents?: NonNullable<Json>
+          created_at?: string
+          creator_id?: string
+          description?: string
+          id?: string
+          implied_correlation_score?: number
+          is_public_template?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
       user_fee_profiles: {
         Row: {
           custom_gas_offset_usd: number
