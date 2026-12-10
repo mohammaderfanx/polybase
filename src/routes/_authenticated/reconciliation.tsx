@@ -9,7 +9,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { runReconciliation } from "@/lib/reconcile.functions";
 
 export const Route = createFileRoute("/_authenticated/reconciliation")({
-  head: () => ({ meta: [{ title: "Reconciliation — PolyBase" }, { name: "description", content: "Nightly check of stored positions against Polymarket and Kalshi records." }] }),
+  head: () => ({ meta: [
+    { title: "Reconciliation — PolyBase" },
+    { name: "description", content: "Nightly check of stored positions against Polymarket and Kalshi records." },
+    { property: "og:title", content: "Reconciliation — PolyBase" },
+    { property: "og:description", content: "Review cross-venue position discrepancies without changing holdings automatically." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: Reconciliation,
 });
 

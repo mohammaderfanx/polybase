@@ -99,6 +99,13 @@ export function validateBasket(input: SyntheticInput) {
 
 interface PricedLeg extends SyntheticLeg { contracts: number; principal: number; fee: number }
 
+export function expectedBasketPnl(input: SyntheticInput) {
+  if (validateBasket(input).length) return null;
+  const legs = priceLegs(input);
+  const gas = legs.some((leg) => leg.venue === "Polymarket") ? input.gasUsd : 0;
+  return legs.reduce((sum, leg) => sum + leg.contracts * (leg.side === "YES" ? leg.probability : 1 - leg.probability) - leg.principal - leg.fee, 0) - gas;
+}
+
 function priceLegs(input: SyntheticInput): PricedLeg[] {
   return input.legs.map((leg) => {
     const allocation = input.capital * leg.weightPct / 100;
@@ -134,7 +141,7 @@ function jointProbabilities(eventIds: string[], legs: SyntheticLeg[], correlatio
   const probabilities = eventIds.map((id) => clamp01(legs.find((leg) => leg.matchedEventId === id)?.probability ?? 0.5));
   const keys = Array.from({ length: 2 ** eventIds.length }, (_, index) => index.toString(2).padStart(eventIds.length, "0"));
   if (correlation === 0) {
-    return keys.map((key) => ({ key, probability: [...key].reduce((mass, bit, index) => mass * (bit === "1" ? probabilities[index]! : 1 - probabilities[index]!), 1) }));
+    return keys.map((key) => ({ key, probability: [...key].reduce((mass, bit, index) => mass * (bit === "1" ? (probabilities[index] ?? 0.5) : 1 - (probabilities[index] ?? 0.5)), 1) }));
   }
   const rho = Math.min(0.95, Math.max(0, correlation));
   const root = Math.sqrt(rho);
@@ -151,7 +158,7 @@ function jointProbabilities(eventIds: string[], legs: SyntheticLeg[], correlatio
     const density = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
     const conditional = thresholds.map((threshold) => clamp01(normalCdf((threshold - root * z) / independentScale)));
     weighted.forEach((row) => {
-      const likelihood = [...row.key].reduce((mass, bit, index) => mass * (bit === "1" ? conditional[index]! : 1 - conditional[index]!), 1);
+      const likelihood = [...row.key].reduce((mass, bit, index) => mass * (bit === "1" ? (conditional[index] ?? 0.5) : 1 - (conditional[index] ?? 0.5)), 1);
       row.probability += likelihood * density * simpsonWeight;
     });
   }
@@ -215,7 +222,10 @@ export function evaluateBasket(input: SyntheticInput) {
     const noPrincipal = group.no.reduce((sum, leg) => sum + leg.principal, 0);
     const yesPrice = yesPrincipal / yesContracts;
     const noPrice = noPrincipal / noContracts;
-    const net = guaranteedPairNet({ yesVenue: group.yes[0]!.venue, noVenue: group.no[0]!.venue, yesPrice, noPrice, contracts: pairedContracts, profile: input.profile ?? null });
+    const yesLeg = group.yes[0];
+    const noLeg = group.no[0];
+    if (!yesLeg || !noLeg) return;
+    const net = guaranteedPairNet({ yesVenue: yesLeg.venue, noVenue: noLeg.venue, yesPrice, noPrice, contracts: pairedContracts, profile: input.profile ?? null });
     pairedNetUsd += net ?? 0;
   });
   const totalCost = principal + fees + gas;
@@ -240,7 +250,7 @@ export type BasketEvaluation = ReturnType<typeof evaluateBasket>;
 
 export function basketBlueprint(input: SyntheticInput, adverseSlippagePct: number, identifiers: Record<string, { polyConditionId: string | null; kalshiTicker: string | null }>) {
   const evaluation = evaluateBasket(input);
-  const wouldAbort = input.legs.length > 1 && adverseSlippagePct > 1.5;
+  const wouldAbort = !Number.isFinite(adverseSlippagePct) || adverseSlippagePct < 0 || (input.legs.length > 1 && adverseSlippagePct > 1.5);
   return {
     schema: "polybase.synthetic_basket.v1",
     status: "simulated" as const,
@@ -259,8 +269,9 @@ export function basketBlueprint(input: SyntheticInput, adverseSlippagePct: numbe
       contracts: leg.contracts,
       limit_price: leg.entryPrice,
       matched_event_id: leg.matchedEventId,
-      identifier: leg.venue === "Polymarket" ? identifiers[leg.matchedEventId]?.polyConditionId ?? null : identifiers[leg.matchedEventId]?.kalshiTicker ?? null,
-      identifier_type: leg.venue === "Polymarket" ? "condition_id_not_outcome_token" : "market_ticker",
+      identifier: leg.venue === "Polymarket" ? null : identifiers[leg.matchedEventId]?.kalshiTicker ?? null,
+      condition_id: leg.venue === "Polymarket" ? identifiers[leg.matchedEventId]?.polyConditionId ?? null : null,
+      identifier_type: leg.venue === "Polymarket" ? "outcome_token_required" : "market_ticker",
     })) ?? [],
     leg_risk_guardrail: {
       maximum_adverse_slippage_pct: 1.5,

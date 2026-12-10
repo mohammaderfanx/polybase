@@ -3,6 +3,7 @@ import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useMemo, useState } from "react";
 import { Copy, Download, Network, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { eventsQ, profileQ } from "@/lib/queries";
 import { basketBlueprint, evaluateBasket, type BasketLogic, type SyntheticLeg } from "@/lib/synthetic";
@@ -30,6 +31,16 @@ const money = (value: number | null) => value === null ? "—" : `${value >= 0 ?
 const plainMoney = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 const newLeg = (event: MatchedEvent): SyntheticLeg => ({ id: crypto.randomUUID(), matchedEventId: event.id, eventName: event.event_name, venue: event.polymarket_condition_id ? "Polymarket" : "Kalshi", side: "YES", weightPct: 100, entryPrice: 0.5, probability: 0.5 });
 const equalWeights = (legs: SyntheticLeg[]) => legs.map((leg, index) => ({ ...leg, weightPct: index === legs.length - 1 ? 100 - Math.floor(10000 / legs.length) / 100 * (legs.length - 1) : Math.floor(10000 / legs.length) / 100 }));
+const storedLegsSchema = z.array(z.object({
+  id: z.string(), matchedEventId: z.string(), eventName: z.string(),
+  venue: z.enum(["Polymarket", "Kalshi"]), side: z.enum(["YES", "NO"]),
+  weightPct: z.number().positive().max(100), entryPrice: z.number().positive().lt(1),
+  probability: z.number().min(0).max(1),
+})).min(1).max(8);
+const configurationSchema = z.object({
+  logic: z.enum(["AND", "OR", "IF_THEN"]).default("AND"),
+  capital: z.number().positive().default(1000), gasUsd: z.number().nonnegative().default(0),
+});
 
 function StudioPage() {
   const { data: events } = useSuspenseQuery(eventsQ);
@@ -64,7 +75,8 @@ function StudioPage() {
   const updateLeg = (id: string, patch: Partial<SyntheticLeg>) => setLegs((current) => current.map((leg) => leg.id === id ? { ...leg, ...patch } : leg));
   const addLeg = () => {
     if (!events.length || legs.length >= 8) return;
-    const event = events.find((candidate) => !legs.some((leg) => leg.matchedEventId === candidate.id)) ?? events[0]!;
+    const event = events.find((candidate) => !legs.some((leg) => leg.matchedEventId === candidate.id)) ?? events[0];
+    if (!event) return;
     setLegs((current) => equalWeights([...current, { ...newLeg(event), venue: "Kalshi" }]));
   };
   const reset = () => {
@@ -74,13 +86,16 @@ function StudioPage() {
   const load = (id: string) => {
     const row = saved.data?.find((item) => item.id === id);
     if (!row) return;
-    setSelectedId(row.id); setName(row.name); setDescription(row.description); setCorrelation(Number(row.implied_correlation_score)); setIsPublic(row.is_public_template);
-    const storedLegs = row.constituents as unknown as SyntheticLeg[];
-    const stored = row.configuration as unknown as { logic?: BasketLogic; capital?: number; gasUsd?: number };
-    if (storedLegs.length) setLegs(storedLegs.map((leg) => ({ ...leg, id: crypto.randomUUID() })));
-    if (stored.logic) setLogic(stored.logic);
-    if (stored.capital) setCapital(stored.capital);
-    if (stored.gasUsd !== undefined) setGasUsd(stored.gasUsd);
+    const parsedLegs = storedLegsSchema.safeParse(row.constituents);
+    const parsedConfiguration = configurationSchema.safeParse(row.configuration);
+    if (!parsedLegs.success || !parsedConfiguration.success) {
+      toast.error("This template contains invalid basket settings."); return;
+    }
+    setSelectedId(row.creator_id === user.data ? row.id : null); setName(row.name); setDescription(row.description); setCorrelation(Number(row.implied_correlation_score)); setIsPublic(row.is_public_template);
+    setLegs(parsedLegs.data.map((leg) => ({ ...leg, id: crypto.randomUUID() })));
+    setLogic(parsedConfiguration.data.logic);
+    setCapital(parsedConfiguration.data.capital);
+    setGasUsd(parsedConfiguration.data.gasUsd);
     toast.success("Basket loaded");
   };
   const save = async () => {
@@ -171,7 +186,7 @@ function StudioPage() {
         </> : <section className="panel p-8 text-center text-sm text-muted-foreground">Resolve the basket inputs to calculate its payoff distribution.</section>}
         <section className="panel p-3"><div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-sm font-semibold">Leg-risk guardrail</h2><p className="mt-1 text-[11px] text-muted-foreground">A simulated plan aborts above 1.5% adverse slippage. No fill detection or atomic execution is connected.</p></div><label className="w-40 space-y-1.5"><span className="label-caps">Adverse slippage %</span><Input className="num" aria-label="Adverse slippage" type="number" min="0" step="0.1" value={slippage} onChange={(event) => setSlippage(Number(event.target.value))} /></label></div>{blocked && <p role="alert" className="mt-3 border-l-2 border-loss pl-3 text-xs text-loss">Blueprint export blocked: adverse slippage exceeds the 1.5% guardrail.</p>}</section>
         <section className="grid gap-5 border-t pt-5 lg:grid-cols-[1fr_280px]">
-          <div><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Saved baskets & public templates</h2><span className="font-mono text-[10px] text-muted-foreground">SELECT TO LOAD</span></div>{saved.data?.length ? <ul className="divide-y">{saved.data.map((row) => <li key={row.id} className="flex items-center gap-2 py-2"><button className="min-w-0 flex-1 text-left" onClick={() => load(row.id)}><span className="block truncate text-xs">{row.name}</span><span className="mt-1 block font-mono text-[10px] text-muted-foreground">{row.is_public_template ? "PUBLIC TEMPLATE" : "PRIVATE"} · {Number(row.composite_yield_pct ?? 0).toFixed(2)}% · {new Date(row.created_at).toLocaleDateString()}</span></button>{row.creator_id === user.data && <Button variant="ghost" size="icon" className="size-7" aria-label={`Delete ${row.name}`} onClick={() => removeSaved(row.id)}><Trash2 /></Button>}</li>)}</ul> : <p className="text-xs text-muted-foreground">{saved.isError ? "Saved baskets could not load." : "No saved baskets yet."}</p>}</div>
+          <div><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Saved baskets & public templates</h2><span className="font-mono text-[10px] text-muted-foreground">SELECT TO LOAD</span></div>{saved.data?.length ? <ul className="divide-y">{saved.data.map((row) => <li key={row.id} className="flex items-center gap-2 py-2"><Button variant="ghost" className="h-auto min-w-0 flex-1 flex-col items-start text-left" onClick={() => load(row.id)}><span className="block truncate text-xs">{row.name}</span><span className="mt-1 block font-mono text-[10px] text-muted-foreground">{row.is_public_template ? "PUBLIC TEMPLATE" : "PRIVATE"} · {Number(row.composite_yield_pct ?? 0).toFixed(2)}% · {new Date(row.created_at).toLocaleDateString()}</span></Button>{row.creator_id === user.data && <Button variant="ghost" size="icon" className="size-7" aria-label={`Delete ${row.name}`} onClick={() => removeSaved(row.id)}><Trash2 /></Button>}</li>)}</ul> : <p className="text-xs text-muted-foreground">{saved.isError ? "Saved baskets could not load." : "No saved baskets yet."}</p>}</div>
           <label className="flex items-start gap-3 border-l pl-4 text-xs"><input className="mt-0.5 accent-primary" type="checkbox" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} /><span><span className="font-semibold">Share as public template</span><span className="mt-1 block text-[11px] text-muted-foreground">Others can read its assumptions. Dollar values are your configured simulation budget, not verified performance.</span></span></label>
         </section>
         <p className="text-[11px] text-muted-foreground">Simulation only. Fees and gas are estimates; Polymarket identifiers in exports are condition IDs, not outcome token IDs. No orders are sent, and no cross-venue atomicity is claimed.</p>

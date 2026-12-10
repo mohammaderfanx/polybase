@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { evaluateBasket, type SyntheticInput } from "@/lib/synthetic";
+import { expectedBasketPnl, type SyntheticInput } from "@/lib/synthetic";
 
 const horizons = [0, 7, 14, 21, 30];
 const shifts = [-0.2, -0.1, 0, 0.1, 0.2];
@@ -14,19 +14,20 @@ export function PayoffSurface({ input }: { input: SyntheticInput }) {
           probability: Math.max(0, Math.min(1, leg.probability + shift * (1 - days / 30))),
         })),
       };
-      return evaluateBasket(adjusted).result?.expectedPnl ?? 0;
+      return expectedBasketPnl(adjusted) ?? 0;
     }));
     const flat = values.flat();
     const min = Math.min(...flat);
     const max = Math.max(...flat);
     const scale = (value: number) => max === min ? 0.5 : (value - min) / (max - min);
+    const valueAt = (row: number, column: number) => values[row]?.[column] ?? 0;
     const point = (row: number, column: number) => ({
       x: 320 + (column - row) * 55,
-      y: 142 + (column + row) * 17 - scale(values[row]![column]!) * 82,
+      y: 142 + (column + row) * 17 - scale(valueAt(row, column)) * 82,
     });
     const cells = values.slice(0, -1).flatMap((rowValues, row) => rowValues.slice(0, -1).map((_, column) => {
       const points = [point(row, column), point(row + 1, column), point(row + 1, column + 1), point(row, column + 1)];
-      const value = (values[row]![column]! + values[row + 1]![column]! + values[row + 1]![column + 1]! + values[row]![column + 1]!) / 4;
+      const value = (valueAt(row, column) + valueAt(row + 1, column) + valueAt(row + 1, column + 1) + valueAt(row, column + 1)) / 4;
       return { key: `${row}-${column}`, points: points.map((p) => `${p.x},${p.y}`).join(" "), value, opacity: 0.2 + scale(value) * 0.55 };
     }));
     return { values, cells, min, max };

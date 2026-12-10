@@ -12,7 +12,7 @@
 - [ ] Stage 5: Polygon pending-transaction ingestion and dedicated Kalshi streaming (requires supported external feed infrastructure), circuit breakers and telemetry.
 
 ## Phase 7
-- [ ] Stage 1: Synthetic Basket Studio — visual multi-event legs, exact resolution enumeration, Gaussian-copula scenarios, fee-adjusted payoff surface, theoretical hedge offsets, saved private/public templates, and simulated leg-risk blueprints (/studio).
+- [x] Stage 1: Synthetic Basket Studio — visual multi-event legs, exact resolution enumeration, Gaussian-copula scenarios, fee-adjusted CPU/SVG payoff surface, theoretical hedge offsets, saved private/public templates, and simulated leg-risk blueprints (/studio). Signed-in save/reload, private anonymous access and 1.5% export cutoff checked; mobile has no horizontal overflow.
 - [ ] Stage 2: Paper-only autonomous agent fleet, inventory skew, VPIN proxies and circuit breakers; no live execution.
 - [ ] Stage 3: Oracle rulebook comparison with sourced text and reviewed divergence flags.
 - [ ] Stage 4: Read-only cross-margin estimates and treasury alerts; no automatic bridging.

@@ -26,3 +26,5 @@
 - The command palette mounts once inside the authenticated header and uses a shared typed destination list, keeping keyboard navigation inside existing access controls.
 - Reconciliation (`reconcile.ts` pure diff, `reconcile.server.ts` runner) only logs discrepancies and never edits positions; nightly run via managed schedule to `/api/public/hooks/reconcile`, manual runs limited to one per 10 min.
 - Venue HTTP calls go through `throttle()` in `rate-limit.ts` (per-instance min gap) — keeps us under venue limits without Redis.
+- Synthetic basket math stays pure in `synthetic.ts`; enumerate binary resolutions and numerically integrate the one-factor Gaussian copula, while surface vertices use linear marginal expectations to avoid repeated scenario enumeration.
+- Basket legs are validated in the database and again on template load; non-owner templates are copied rather than updated, and exports never substitute Polymarket condition IDs for outcome tokens.

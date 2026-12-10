@@ -23,27 +23,46 @@ describe("synthetic basket engine", () => {
   });
 
   it("uses Gaussian-copula dependence without changing independent expected P&L", () => {
-    const independent = evaluateBasket(base).result!;
-    const correlated = evaluateBasket({ ...base, correlation: 0.7 }).result!;
+    const independent = evaluateBasket(base).result;
+    const correlated = evaluateBasket({ ...base, correlation: 0.7 }).result;
+    if (!independent || !correlated) throw new Error("Expected valid baskets");
     expect(correlated.scenarios.reduce((sum, row) => sum + row.probability, 0)).toBeCloseTo(1, 10);
     expect(correlated.expectedPnl).toBeCloseTo(independent.expectedPnl, 6);
     expect(correlated.allYesProbability).toBeGreaterThan(independent.allYesProbability);
   });
 
   it("requires IF-THEN to have an antecedent and at least one consequent", () => {
-    expect(validateMessage({ ...base, logic: "IF_THEN", legs: [base.legs[0]!] })).toContain("IF-THEN needs at least two legs.");
+    expect(validateMessage({ ...base, logic: "IF_THEN", legs: [firstLeg()] })).toContain("IF-THEN needs at least two legs.");
   });
 
   it("aborts a simulated multi-leg plan only above 1.5% adverse slippage", () => {
     expect(basketBlueprint(base, 1.5, {}).leg_risk_guardrail.would_abort).toBe(false);
     expect(basketBlueprint(base, 1.5001, {}).leg_risk_guardrail.would_abort).toBe(true);
-    expect(basketBlueprint({ ...base, legs: [{ ...base.legs[0]!, weightPct: 100 }] }, 2, {}).legs).toHaveLength(1);
+    expect(basketBlueprint({ ...base, legs: [{ ...firstLeg(), weightPct: 100 }] }, 2, {}).legs).toHaveLength(1);
   });
 
   it("keeps inverse-normal and CDF round trips accurate", () => {
     for (const p of [0.001, 0.1, 0.5, 0.9, 0.999]) expect(normalCdf(inverseNormal(p))).toBeCloseTo(p, 6);
   });
+
+  it("keeps Polymarket outcome tokens unset rather than using condition IDs", () => {
+    const blueprint = basketBlueprint(base, 1, { tech: { polyConditionId: "condition-123", kalshiTicker: null } });
+    const leg = blueprint.legs.find((item) => item.venue === "Polymarket");
+    expect(leg?.identifier).toBeNull();
+    expect(leg?.condition_id).toBe("condition-123");
+  });
+
+  it("fails closed for invalid adverse slippage", () => {
+    expect(basketBlueprint(base, NaN, {}).leg_risk_guardrail.would_abort).toBe(true);
+    expect(basketBlueprint(base, -1, {}).leg_risk_guardrail.would_abort).toBe(true);
+  });
 });
+
+function firstLeg() {
+  const leg = base.legs[0];
+  if (!leg) throw new Error("Missing test leg");
+  return leg;
+}
 
 function validateMessage(input: SyntheticInput) {
   return evaluateBasket(input).issues.join(" ");
@@ -63,7 +82,7 @@ describe("negative-spread false-positive guard", () => {
       (input) => {
         const net = guaranteedPairNet(input);
         expect(net).not.toBeNull();
-        if (net! > 0) expect(input.contracts - input.contracts * (input.yesPrice + input.noPrice) - input.gasUsd).toBeGreaterThan(0);
+        if (net !== null && net > 0) expect(input.contracts - input.contracts * (input.yesPrice + input.noPrice) - input.gasUsd).toBeGreaterThan(0);
       },
     ), { numRuns: 500 });
   });
