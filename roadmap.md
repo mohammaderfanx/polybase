@@ -17,3 +17,10 @@
 - [ ] Stage 3: Oracle rulebook comparison with sourced text and reviewed divergence flags.
 - [ ] Stage 4: Read-only cross-margin estimates and treasury alerts; no automatic bridging.
 - [ ] Stage 5: Benchmarked WebGPU and binary transport; no latency claims without measurements or external relays.
+
+## Phase 8
+- [ ] Institutional foundation: private indicative OTC RFQs, three-venue eligibility profiles, tamper-evident RFQ ledger and exports.
+- [ ] Treasury: fee-adjusted hold/exit yields, liquidity buffers, pre-funding and macro-overlay scenario tools.
+- [ ] Developer ecosystem: scoped revocable keys, versioned read-only GraphQL API, playground and downloadable TypeScript/Python clients.
+- [ ] External KYC provider connection and verified fee schedules: waiting on provider choice, credentials and compliance-approved jurisdiction/category rules. Unverified organizations remain fenced.
+- [ ] Live bilateral matching/clearing, bridge/sweep integrations, gRPC/WebSocket infrastructure and community plugin publishing: require external providers and independently reviewed operating/compliance arrangements; no order execution or custody inside PolyBase.

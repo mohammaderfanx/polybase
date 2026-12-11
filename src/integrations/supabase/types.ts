@@ -98,6 +98,45 @@ export type Database = {
           },
         ]
       }
+      clearing_audit_ledger: {
+        Row: {
+          id: string
+          organization_id: string
+          previous_hash: string
+          record_hash: string
+          record_text: string
+          sequence: number
+          timestamp: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          organization_id: string
+          previous_hash: string
+          record_hash: string
+          record_text: string
+          sequence: number
+          timestamp?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          previous_hash?: string
+          record_hash?: string
+          record_text?: string
+          sequence?: number
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clearing_audit_ledger_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       copy_trading_vaults: {
         Row: {
           auto_hedge_enabled: boolean
@@ -149,6 +188,84 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      developer_api_apps: {
+        Row: {
+          app_name: string
+          client_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          rate_limit_rpm: number
+          scopes: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          app_name: string
+          client_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          rate_limit_rpm?: number
+          scopes?: NonNullable<Json>
+        }
+        Update: {
+          app_name?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          rate_limit_rpm?: number
+          scopes?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "developer_api_apps_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      developer_api_keys: {
+        Row: {
+          app_id: string
+          expires_at: string
+          id: string
+          key_hash: string
+          revoked_at: string | null
+          window_count: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: string
+          expires_at?: string
+          id?: string
+          key_hash: string
+          revoked_at?: string | null
+          window_count?: number
+          window_start?: string
+        }
+        Update: {
+          app_id?: string
+          expires_at?: string
+          id?: string
+          key_hash?: string
+          revoked_at?: string | null
+          window_count?: number
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "developer_api_keys_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: true
+            referencedRelation: "developer_api_apps"
             referencedColumns: ["id"]
           },
         ]
@@ -467,6 +584,73 @@ export type Database = {
           slug?: string
         }
         Relationships: []
+      }
+      otc_rfq_blocks: {
+        Row: {
+          anonymous: boolean
+          block_size_contracts: number
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          is_simulated: boolean
+          limit_price: number
+          maker_org_id: string
+          matched_event_id: string
+          minimum_fill_contracts: number
+          settlement_rail: Database["public"]["Enums"]["settlement_rail"]
+          side: Database["public"]["Enums"]["rfq_side"]
+          status: Database["public"]["Enums"]["rfq_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          anonymous?: boolean
+          block_size_contracts: number
+          created_at?: string
+          created_by?: string
+          expires_at: string
+          id?: string
+          is_simulated?: boolean
+          limit_price: number
+          maker_org_id: string
+          matched_event_id: string
+          minimum_fill_contracts?: number
+          settlement_rail: Database["public"]["Enums"]["settlement_rail"]
+          side: Database["public"]["Enums"]["rfq_side"]
+          status?: Database["public"]["Enums"]["rfq_status"]
+        }
+        Update: {
+          anonymous?: boolean
+          block_size_contracts?: number
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          is_simulated?: boolean
+          limit_price?: number
+          maker_org_id?: string
+          matched_event_id?: string
+          minimum_fill_contracts?: number
+          settlement_rail?: Database["public"]["Enums"]["settlement_rail"]
+          side?: Database["public"]["Enums"]["rfq_side"]
+          status?: Database["public"]["Enums"]["rfq_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "otc_rfq_blocks_maker_org_id_fkey"
+            columns: ["maker_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "otc_rfq_blocks_matched_event_id_fkey"
+            columns: ["matched_event_id"]
+            isOneToOne: false
+            referencedRelation: "matched_events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       positions: {
         Row: {
@@ -1056,6 +1240,51 @@ export type Database = {
         }
         Relationships: []
       }
+      venue_jurisdiction_profiles: {
+        Row: {
+          blocked_categories: NonNullable<Json>
+          eligible_venues: NonNullable<Json>
+          entity_jurisdiction: Database["public"]["Enums"]["entity_jurisdiction"]
+          id: string
+          kyc_tier_verified: boolean
+          organization_id: string
+          updated_at: string
+          verification_expires_at: string | null
+          verification_reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_categories?: NonNullable<Json>
+          eligible_venues?: NonNullable<Json>
+          entity_jurisdiction: Database["public"]["Enums"]["entity_jurisdiction"]
+          id?: string
+          kyc_tier_verified?: boolean
+          organization_id: string
+          updated_at?: string
+          verification_expires_at?: string | null
+          verification_reference?: string | null
+        }
+        Update: {
+          blocked_categories?: NonNullable<Json>
+          eligible_venues?: NonNullable<Json>
+          entity_jurisdiction?: Database["public"]["Enums"]["entity_jurisdiction"]
+          id?: string
+          kyc_tier_verified?: boolean
+          organization_id?: string
+          updated_at?: string
+          verification_expires_at?: string | null
+          verification_reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venue_jurisdiction_profiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhook_deliveries: {
         Row: {
           attempts: number
@@ -1152,6 +1381,7 @@ export type Database = {
       can_read_team_risk: { Args: { _org: string }; Returns: boolean }
       capture_risk_observation: { Args: { _org?: string }; Returns: undefined }
       check_cron_token: { Args: { t: string }; Returns: boolean }
+      consume_developer_key: { Args: { _hash: string }; Returns: Json }
       create_organization: {
         Args: { _name: string; _slug: string }
         Returns: string
@@ -1207,6 +1437,12 @@ export type Database = {
       }
     }
     Enums: {
+      entity_jurisdiction:
+        | "US_DOMESTIC"
+        | "EU_EEA"
+        | "UK"
+        | "APAC_NON_RESTRICTED"
+        | "OFFSHORE"
       execution_event_type:
         | "sync"
         | "alert_triggered"
@@ -1219,6 +1455,9 @@ export type Database = {
         | "Pop Culture"
       org_role: "owner" | "admin" | "trader" | "view_only"
       plan_tier: "pro" | "syndicate" | "enterprise"
+      rfq_side: "YES" | "NO"
+      rfq_status: "open" | "matched" | "settled" | "expired"
+      settlement_rail: "Polygon_pUSD" | "Kalshi_DCO" | "Atomic_Escrow"
       venue: "Polymarket" | "Kalshi"
       webhook_trigger:
         | "arb_found"
@@ -1352,6 +1591,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      entity_jurisdiction: [
+        "US_DOMESTIC",
+        "EU_EEA",
+        "UK",
+        "APAC_NON_RESTRICTED",
+        "OFFSHORE",
+      ],
       execution_event_type: [
         "sync",
         "alert_triggered",
@@ -1366,6 +1612,9 @@ export const Constants = {
       ],
       org_role: ["owner", "admin", "trader", "view_only"],
       plan_tier: ["pro", "syndicate", "enterprise"],
+      rfq_side: ["YES", "NO"],
+      rfq_status: ["open", "matched", "settled", "expired"],
+      settlement_rail: ["Polygon_pUSD", "Kalshi_DCO", "Atomic_Escrow"],
       venue: ["Polymarket", "Kalshi"],
       webhook_trigger: [
         "arb_found",

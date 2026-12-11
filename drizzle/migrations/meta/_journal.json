@@ -64,6 +64,13 @@
       "when": 1796894319704,
       "tag": "0008_validate_synthetic_basket_legs",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797023117986,
+      "tag": "0009_phase8_institutional_foundation",
+      "breakpoints": true
     }
   ]
 }
